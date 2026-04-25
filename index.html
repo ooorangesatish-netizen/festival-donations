@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festival Donations</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  color:#fff;
+  background:radial-gradient(circle at top,#8b0000,#2b0000);
+  overflow-x:hidden;
+}
+
+/* ANIMATED BACKGROUND PATTERN */
+body::before{
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle,rgba(255,215,0,0.15) 2px,transparent 2px);
+  background-size:40px 40px;
+  animation:move 20s linear infinite;
+  z-index:-1;
+}
+
+@keyframes move{
+  from{transform:translate(0,0);}
+  to{transform:translate(-40px,-40px);}
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:20px;
+}
+.header h1{
+  color:gold;
+  font-size:20px;
+  text-shadow:0 0 10px gold;
+}
+
+/* GLOW LIGHTS */
+.light{
+  position:fixed;
+  width:6px;
+  height:6px;
+  background:gold;
+  border-radius:50%;
+  box-shadow:0 0 10px gold;
+  animation:fall 6s linear infinite;
+}
+
+@keyframes fall{
+  from{transform:translateY(-10px);}
+  to{transform:translateY(100vh);}
+}
+
+/* EVENT BOX */
+.event{
+  margin:12px;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid gold;
+  background:rgba(255,215,0,0.1);
+  text-align:center;
+  backdrop-filter:blur(5px);
+}
+
+/* DASHBOARD */
+.card{
+  margin:10px;
+  padding:12px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(6px);
+  animation:fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.amount{color:#00ff9c;font-weight:bold;}
+.pending{color:#ff4d4d;}
+.top{color:gold;font-weight:bold;}
+
+/* SECTION */
+.section{
+  text-align:center;
+  color:gold;
+  margin-top:15px;
+}
+
+/* PROGRESS */
+.progress{
+  height:10px;
+  margin:10px;
+  background:#333;
+  border-radius:10px;
+}
+.fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,gold,green);
+}
+
+/* COUNTDOWN */
+.count{
+  display:flex;
+  justify-content:space-around;
+  margin:10px;
+}
+.box{
+  background:#7a0000;
+  padding:10px;
+  border-radius:10px;
+  width:22%;
+  text-align:center;
+  border:1px solid gold;
+}
+.box span{
+  font-size:18px;
+  font-weight:bold;
+}
+
+/* FOOTER */
+.footer{
+  text-align:center;
+  padding:15px;
+  font-size:12px;
+  border-top:1px solid gold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- FLOATING LIGHTS -->
+<div class="light" style="left:10%;animation-delay:0s"></div>
+<div class="light" style="left:30%;animation-delay:1s"></div>
+<div class="light" style="left:50%;animation-delay:2s"></div>
+<div class="light" style="left:70%;animation-delay:3s"></div>
+<div class="light" style="left:90%;animation-delay:4s"></div>
+
+<div class="header">
+  <h1>🌸 BC Colony Youth 🌸</h1>
+  <p>Sare Polamma Festival</p>
+</div>
+
+<div class="event">
+  🎉 Relare Rela Event 🎉 <br>
+  📅 April 28 | ⏰ 10 PM <br>
+  📍 Shivalayam Ground
+</div>
+
+<!-- COUNTDOWN -->
+<div class="count">
+  <div class="box"><span id="d">00</span><br>Days</div>
+  <div class="box"><span id="h">00</span><br>Hrs</div>
+  <div class="box"><span id="m">00</span><br>Min</div>
+  <div class="box"><span id="s">00</span><br>Sec</div>
+</div>
+
+<div id="total" style="text-align:center">₹0</div>
+<div class="progress"><div class="fill" id="fill"></div></div>
+
+<div class="section">🏆 Donors</div>
+<div id="donors"></div>
+
+<div class="section">🔔 Pending</div>
+<div id="pending"></div>
+
+<div class="footer">
+  📞 +91 93471 51348 <br>
+  PhonePe · Scan & Pay <br>
+  April 2026
+</div>
+
+<script>
+const SHEET_ID="1NUkFRtG2aFSnM-v7BOk3jMBbUaDZ_aw9_QBczO-9A2k";
+const TARGET=50000;
+
+/* DATA */
+async function load(){
+  const res=await fetch("https://opensheet.elk.sh/"+SHEET_ID+"/Donations");
+  const data=await res.json();
+
+  let donors=[],pending=[];
+  data.forEach(r=>{
+    if(r.Status==="Donated"){
+      donors.push({name:r.Name,amount:parseInt(r.Amount)||0});
+    }else{
+      pending.push({name:r.Name});
+    }
+  });
+
+  render(donors,pending);
+}
+
+/* RENDER */
+function render(donors,pending){
+  let dhtml="",phtml="",total=0;
+
+  donors.sort((a,b)=>b.amount-a.amount);
+
+  donors.forEach((d,i)=>{
+    total+=d.amount;
+    dhtml+=`<div class="card">
+      <span class="${i==0?'top':''}">${i==0?'🏆 ':''}${d.name}</span>
+      <span class="amount">₹${d.amount}</span>
+    </div>`;
+  });
+
+  pending.forEach(p=>{
+    phtml+=`<div class="card">
+      <span>${p.name}</span>
+      <span class="pending">Pending</span>
+    </div>`;
+  });
+
+  document.getElementById("donors").innerHTML=dhtml;
+  document.getElementById("pending").innerHTML=phtml;
+  document.getElementById("total").innerText="Total ₹"+total;
+
+  let pct=Math.min(100,(total/TARGET)*100);
+  document.getElementById("fill").style.width=pct+"%";
+}
+
+/* COUNTDOWN */
+function countdown(){
+  let target=new Date("2026-04-28T22:00:00");
+  let now=new Date();
+  let diff=target-now;
+
+  if(diff<0) diff=0;
+
+  document.getElementById("d").innerText=Math.floor(diff/86400000);
+  document.getElementById("h").innerText=Math.floor(diff/3600000)%24;
+  document.getElementById("m").innerText=Math.floor(diff/60000)%60;
+  document.getElementById("s").innerText=Math.floor(diff/1000)%60;
+}
+
+setInterval(load,5000);
+setInterval(countdown,1000);
+load();
+</script>
+
+</body>
+</html>
